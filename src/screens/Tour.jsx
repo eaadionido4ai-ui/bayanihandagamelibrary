@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { sx, pr } from '../ui/sx.js';
 import { Mascot } from '../ui/art.jsx';
-import { LIVE } from '../data.js';
+import { LIVE, SHOW } from '../data.js';
 import { loadTour } from '../tour.js';
 
 // Bayani's island tour. The 3D tour itself is built from tour/ into public/tour/ and plays in a frame;
@@ -17,16 +17,28 @@ const PLAY = <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true" 
 // for the credits sheet (the i button), like the games' info tags
 const TOUR_INFO = { id: 'tour', icon: '🏝️', name: 'Bayani’s island tour', sub: 'A 3D tour of the game library' };
 
-export const welcomeLine = (nick) => 'Want a tour, ' + nick + '? I’m Bayani! Let me show you the games, the stories and the museum. It only takes a minute.';
-export const askLine = 'Want a tour? I can show you the games, the stories and the museum on BAYANIHanda Island.';
+// What the tour shows, for Bayani's lines: the stories and the museum only while they show (SHOW in data.js; both are
+// hidden for now, so the tour skips their stops and the island leaves out the storybook and the museum).
+const SIGHTS = (() => {
+  const a = ['the games'];
+  if (SHOW.handaventures) a.push('the stories');
+  if (SHOW.tanghalan) a.push('the museum');
+  if (a.length === 1) a.push('your Champion ID');
+  return a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+})();
+const ISLAND_ALT = 'BAYANIHanda Island, with the four game signs' + (SHOW.handaventures ? ', the story board' : '') + (SHOW.tanghalan ? ', the museum' : '') + ' and the game tablet';
+
+export const welcomeLine = (nick) => 'Want a tour, ' + nick + '? I’m Bayani! Let me show you ' + SIGHTS + '. It only takes a minute.';
+export const askLine = 'Want a tour? I can show you ' + SIGHTS + ' on BAYANIHanda Island.';
 
 export function TourPlay({ c }) {
   const frame = useRef(null);
   const live = useRef(c);
   live.current = c;
-  // Fixed at the start: the player's name, the games open now, and whether Bayani may speak.
+  // Fixed at the start: the player's name, the games open now (no story ids while Handaventures is hidden), whether
+  // the museum shows, and whether Bayani may speak.
   const [src] = useState(() => 'tour/index.html?embed=1&name=' + encodeURIComponent(c.nick) + '&sound=' + (c.s.sound ? 1 : 0)
-    + '&voice=' + (c.s.voice ? 1 : 0) + '&live=' + LIVE.map((g) => g.id).join(','));
+    + '&voice=' + (c.s.voice ? 1 : 0) + '&live=' + LIVE.map((g) => g.id).join(',') + '&museum=' + (SHOW.tanghalan ? 1 : 0));
   useEffect(() => {
     function onMessage(e) {
       const d = e.data;
@@ -56,7 +68,7 @@ export function TourWelcome({ c }) {
   return (
     <>
       <div style={sx('position:relative;height:186px;flex:none;border-radius:22px;overflow:hidden;background:linear-gradient(180deg,#b9e0f1,#eaf6fb)')}>
-        <img src={ISLAND} alt="BAYANIHanda Island, with the game signs, the story board and the museum" style={sx('position:absolute;left:50%;top:8px;width:min(100%, 520px);max-width:none;transform:translateX(-50%)')} />
+        <img src={ISLAND} alt={ISLAND_ALT} style={sx('position:absolute;left:50%;top:8px;width:min(100%, 520px);max-width:none;transform:translateX(-50%)')} />
         <span style={sx('position:absolute;top:12px;left:12px;background:#fff;border-radius:999px;padding:5px 12px;font-size:12.5px;font-weight:900;color:#1f5675;box-shadow:0 2px 0 rgba(20,48,66,.12)')}>🏝️ BAYANIHanda Island</span>
       </div>
       <div style={sx('display:flex;align-items:flex-end;gap:10px;margin-top:-74px;position:relative')}>
@@ -64,7 +76,7 @@ export function TourWelcome({ c }) {
         <div style={sx("flex:1;min-width:0;padding-bottom:6px;font:800 26px/1.05 'Baloo 2',sans-serif;text-wrap:balance")}>Want a tour, {c.nick}?</div>
         <button onClick={() => c.speak(welcomeLine(c.nick), true)} aria-label="Read aloud" style={sx('flex:none;margin-bottom:6px;width:40px;height:40px;border-radius:50%;background:#fff;font-size:16px;border:2px solid #d5e3ea;box-shadow:0 2px 0 #d5e3ea;display:flex;align-items:center;justify-content:center')}>🔊</button>
       </div>
-      <p style={sx('margin:0;font-size:16.5px;font-weight:700;line-height:1.45;color:#3d5563;text-wrap:pretty')}>I’m Bayani! Let me show you the games, the stories and the museum. It only takes a minute.</p>
+      <p style={sx('margin:0;font-size:16.5px;font-weight:700;line-height:1.45;color:#3d5563;text-wrap:pretty')}>I’m Bayani! Let me show you {SIGHTS}. It only takes a minute.</p>
       <div style={sx('display:flex;gap:10px')}>
         <button onClick={() => c.openTour('home')} {...pr('flex:1.5 1 0;' + GREEN, GREEN_DOWN)}>🏝️ Yes, show me!</button>
         <button onClick={later} {...pr('flex:1 1 0;' + GHOST, 'transform:translateY(3px)')}>Maybe later</button>
@@ -92,7 +104,7 @@ export function TourTab({ c }) {
         <div style={sx('padding:12px 16px 14px;display:flex;flex-direction:column;gap:4px')}>
           <div style={sx('font-size:12px;font-weight:900;letter-spacing:1px;color:#1f5675')}>🏝️ ISLAND TOUR</div>
           <div style={sx("font:800 21px/1.1 'Baloo 2',sans-serif;padding-top:2px")}>{done ? 'Take the tour again!' : 'Take a tour with me!'}</div>
-          <div style={sx('font-size:15px;font-weight:700;color:#3d5563;line-height:1.4')}>Visit the games, the stories and the museum on BAYANIHanda Island.</div>
+          <div style={sx('font-size:15px;font-weight:700;color:#3d5563;line-height:1.4')}>Visit {SIGHTS} on BAYANIHanda Island.</div>
         </div>
       </div>
       <button onClick={() => c.openTour()} {...pr(GREEN, GREEN_DOWN)}>{PLAY}{done ? 'Start the tour again' : 'Start the tour'}</button>

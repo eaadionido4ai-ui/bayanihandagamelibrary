@@ -1,6 +1,6 @@
 import { sx, pr } from '../ui/sx.js';
 import { Mascot, Logo, Wordmark } from '../ui/art.jsx';
-import { P, PO, G, LIVE, TIPS, TRIVIA, game, inPillar } from '../data.js';
+import { P, PO, G, LIVE, TIPS, TRIVIA, SHOW, game, inPillar } from '../data.js';
 import { quietOffer } from '../tour.js';
 import { MuseumCard } from './Tanghalan.jsx';
 import { StoryShelfCard } from './Stories.jsx';
@@ -108,11 +108,14 @@ export default function Home({ c }) {
             </div>
           </div>
           {/* Handaventures and TANGHALAN have places of their own, below the pillars: side by side where
-              there is room (a tablet, or a phone turned sideways), one above the other on a phone held upright */}
-          <div style={sx('grid-column:1 / -1;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px')}>
-            <StoryShelfCard c={c} from="home" />
-            <MuseumCard c={c} />
-          </div>
+              there is room (a tablet, or a phone turned sideways), one above the other on a phone held upright.
+              Both are hidden for now (SHOW in data.js); their code stays. */}
+          {(SHOW.handaventures || SHOW.tanghalan) && (
+            <div style={sx('grid-column:1 / -1;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px')}>
+              {SHOW.handaventures && <StoryShelfCard c={c} from="home" />}
+              {SHOW.tanghalan && <MuseumCard c={c} />}
+            </div>
+          )}
         </div>
       </div>
     </div>

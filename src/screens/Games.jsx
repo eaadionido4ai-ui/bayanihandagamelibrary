@@ -1,6 +1,6 @@
 import { sx, pr } from '../ui/sx.js';
 import { Mascot } from '../ui/art.jsx';
-import { P, PO, G, LIVE, STORIES, howTo, pillarOf, isStory, ageOf, agesOf, needsGrownUp, inPillar } from '../data.js';
+import { P, PO, G, LIVE, SHOW, howTo, pillarOf, isStory, ageOf, agesOf, needsGrownUp, inPillar } from '../data.js';
 import { AgeChip, TestChip } from '../ui/age.jsx';
 import { MuseumTile } from './Tanghalan.jsx';
 import { StoryShelfCard, HvPillarCard } from './Stories.jsx';
@@ -13,12 +13,13 @@ export function Games({ c }) {
   const banner = P[s.filter];
   const groups = s.filter === 'all' ? PO : [s.filter];
   const playable = G.filter((x) => !x.soon); // test games included: they can be played, they just do not count for badges yet
+  const stories = playable.filter(isStory).length; // none while Handaventures is hidden (SHOW in data.js)
   return (
     <div data-screen-label="Games" className="scroll" style={{ ...sx('position:absolute;inset:0'), background: BG, padding: c.pad }}>
       <div style={sx('max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:14px')}>
         <div>
           <div style={sx("font:800 31px/1.05 'Baloo 2',sans-serif;padding-top:4px")}>Games</div>
-          <div style={sx('font-size:14.5px;font-weight:700;color:#4f6572;margin-top:2px')}>{playable.length - STORIES.length} games and {STORIES.length} stories to play, {G.length - playable.length} coming soon</div>
+          <div style={sx('font-size:14.5px;font-weight:700;color:#4f6572;margin-top:2px')}>{playable.length - stories} games{stories ? ' and ' + stories + ' stories' : ''} to play, {G.length - playable.length} coming soon</div>
         </div>
         <div className="hscroll" style={sx('display:flex;gap:8px;padding:2px 0 6px')}>
           {chips.map((ch) => (
@@ -81,21 +82,21 @@ export function Games({ c }) {
                       style={sx('position:absolute;top:10px;right:10px;width:28px;height:28px;border-radius:50%;border:1.5px solid #d5e3ea;color:#4f6572;font-size:13px;font-weight:900;display:flex;align-items:center;justify-content:center;background:#fff')}>i</button>
                   </div>
                 )))}
-                {/* after the games: the part of the Handaventures stories that belongs to this pillar */}
-                <HvPillarCard c={c} pid={pid} />
+                {/* after the games: the part of the Handaventures stories that belongs to this pillar (while it shows) */}
+                {SHOW.handaventures && <HvPillarCard c={c} pid={pid} />}
               </div>
             </div>
           );
         })}
-        {s.filter === 'all' && (
+        {s.filter === 'all' && (SHOW.handaventures || SHOW.tanghalan) && (
           <div style={sx('display:flex;flex-direction:column;gap:12px;margin-top:4px')}>
             <div style={sx('display:flex;align-items:center;gap:10px;font-size:13px;font-weight:900;letter-spacing:1.5px;text-transform:uppercase;color:#4f6572')}>
               <span>✨ More to explore</span><span style={sx('flex:1;height:2px;background:#c8d9e2;border-radius:2px')} />
             </div>
             {/* side by side where there is room, one above the other on a phone held upright */}
             <div style={sx('display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px')}>
-              <StoryShelfCard c={c} from="games" />
-              <MuseumTile c={c} />
+              {SHOW.handaventures && <StoryShelfCard c={c} from="games" />}
+              {SHOW.tanghalan && <MuseumTile c={c} />}
             </div>
           </div>
         )}
