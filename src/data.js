@@ -28,6 +28,15 @@ export const CREDITS_CARDS = [['Concept by', ...EA], [null, ...CT], ['Developed 
 // game pages and the tour (scripts/build-games.mjs and build-tour.mjs put it in with games/shared/people.js).
 export { default as PEOPLE } from '../games/shared/people.json';
 
+// What the library shows (EA, December 2026). Handaventures and TANGHALAN are hidden for now, since both are planned
+// as apps of their own (TANGHALAN's standalone is in eaadionido4ai-ui/tanghalan, Handaventures' in
+// eaadionido4ai-ui/handaventuresfm). Their code still lives here and still builds: the stories (stories/,
+// src/screens/Stories.jsx, src/stories.js, public/stories/) and the museum (src/screens/Tanghalan.jsx, src/museum/,
+// public/tanghalan/). Hidden, they leave Home, Games (each pillar's Handaventures card and More to explore), the daily
+// tips, the badges and ranks, and Bayani's island tour (its stops and its storybook and museum). Setting one back to
+// true brings it back everywhere it showed; then retake the tour's two pictures (see "Hidden for now" in the README).
+export const SHOW = { handaventures: false, tanghalan: false };
+
 // Handaventures: five choose-your-path stories that take a hazard from before, through during, to after.
 // They have a place of their own, like TANGHALAN: a card on Home below the four pillars and a tile on Games,
 // so the pillars hold only their standalone games. They open from that storybook card, play in a frame
@@ -388,7 +397,8 @@ export const G = [
     note: 'This is a test game, so it may change after we try it with players. Turn the phone sideways to play. In real life, kids get out first and tell a grown-up; here you play a student trained for the school\'s fire safety team.',
     remind: 'If there is a fire, get out fast, stay low under smoke, and call 911 once you are safe. Once you are out, stay out.',
   },
-  ...STORIES,
+  // the stories, while Handaventures shows (SHOW above): hidden, they leave the counts, badges and ranks too
+  ...(SHOW.handaventures ? STORIES : []),
 ];
 
 // The games and stories that count toward badges and ranks. Test games play like the others but do not count yet.
@@ -412,7 +422,9 @@ export const agesOf = (g) => (g && g.levelAges ? g.levelAges.filter((k, i, a) =>
 export const needsGrownUp = (age, band) => (age == null ? band.id === 'older' : age < band.min);
 
 // Champion ID badge order, as on the web app's scorecard.
-export const BADGES = ['hazard', 'gobag', 'fire', 'nobody', 'bleed', 'cpr', 'quake', 'path', 'cares', 'cleanup', 'sapa', 'hv-kulog', 'hv-agos', 'hv-shake', 'hv-smoke', 'hv-lockdown'];
+// The story badges show while Handaventures does (SHOW above); badges already earned stay saved either way.
+export const BADGES = ['hazard', 'gobag', 'fire', 'nobody', 'bleed', 'cpr', 'quake', 'path', 'cares', 'cleanup', 'sapa',
+  ...(SHOW.handaventures ? ['hv-kulog', 'hv-agos', 'hv-shake', 'hv-smoke', 'hv-lockdown'] : [])];
 
 export const RANKS = [[0, 'Getting Ready'], [1, 'Rising Champion'], [2, 'Junior Champion'], [4, 'DRRM Champion'], [6, 'Master DRRM Champion']];
 
@@ -432,7 +444,7 @@ export const TIPS = [
   ['Never play or wade in floodwater. It can hide open manholes and carry germs that make people sick.', 'hv-agos'],
   ['After an earthquake, wait in an open area away from buildings, walls, trees and power lines.', 'hv-shake'],
   ['If a cord or outlet feels warm, tell a grown-up. Too many plugs on one cord can start a fire.', 'hv-smoke'],
-];
+].filter((t) => SHOW.handaventures || !STORIES.some((x) => x.id === t[1])); // story tips only while the stories show
 
 export const TRIVIA = [
   ['Bayanihan is the spirit of neighbors helping neighbors. Long ago, a whole barangay would lift a family\'s house together and carry it to a new spot!', null],

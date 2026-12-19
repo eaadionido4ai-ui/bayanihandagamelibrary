@@ -11,6 +11,7 @@ import { SLIDE as REEL_SLIDE, useReel, Reel, ReelDots } from '../ui/reel.jsx';
 // TANGHALAN, the BAYANIHanda museum: a walkable 3D museum of learners' art and stories.
 // The 3D side is in src/museum; this is the screen around it: the controls, the sheets for
 // a work, the map and the welcome, and the cards on Home and Games that lead here.
+// Hidden in the library for now (SHOW in data.js, December 2026): nothing here is shown, but the code stays.
 
 const IMG = 'tanghalan/works/';
 const TOTAL = WORKS.length;

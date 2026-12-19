@@ -11,6 +11,7 @@ import { foundIn, loadStories } from '../stories.js';
 // five stories, a story's intro, and the frame the story plays in. Each story shows what it covers before,
 // during and after its hazard, and each pillar on Games has a card for the part of the stories that belongs
 // to it. The stories themselves are built from stories/.
+// Hidden in the library for now (SHOW in data.js, December 2026): nothing here is shown, but the code stays.
 
 const BG = 'radial-gradient(120% 70% at 50% -10%,#eef6fa,#cfe6ef)';
 const GREEN = 'linear-gradient(135deg,#1e9c66,#0c5c3a)';

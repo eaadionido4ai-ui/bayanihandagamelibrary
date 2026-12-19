@@ -76,8 +76,8 @@ Logo 1b, the Bayanihan house: four neighbors in the pillar colors lifting a hous
 | In-game screens | `src/engine/screens.html` | Each game's canvas and HUD markup, also extracted unchanged. |
 | Bridge | `src/engine/bridge.js` | Starts games with the mode picked on the intro screen, shows the game layer, turns each game's result into the new Results screen, opens the app's sheets from the in-game buttons, and handles speech. |
 | HUD style | `src/engine/game-hud.css` | Restyles the real HUDs to the design: corner buttons, status pill, Bayani hint bubble, side buttons, bottom sheets. |
-| Museum | `src/museum/`, `src/screens/Tanghalan.jsx` | TANGHALAN, the walkable 3D museum (below). |
-| Stories | `stories/`, `scripts/build-stories.mjs`, `src/screens/Stories.jsx` | Handaventures, the story series (below). |
+| Museum | `src/museum/`, `src/screens/Tanghalan.jsx` | TANGHALAN, the walkable 3D museum (below). Hidden for now; the code stays. |
+| Stories | `stories/`, `scripts/build-stories.mjs`, `src/screens/Stories.jsx` | Handaventures, the story series (below). Hidden for now; the code stays. |
 | Games in a frame | `games/`, `scripts/build-games.mjs`, `src/screens/GameFrame.jsx` | Games that are pages of their own: the order games (Quake in Order, Heart in Order and Press On), and the test games Weather Studio, Handa vs. Hazard, Bayanihan Mode, Lipad-Iwas and Lusot sa Usok (below). |
 | Island tour | `tour/`, `scripts/build-tour.mjs`, `src/screens/Tour.jsx`, `src/tour.js` | Bayani's 3D island tour of the library, and the presenter's tour for pitches (below). |
 
@@ -156,7 +156,37 @@ Settings has a "For grown-ups" section behind a multiplication question:
 - **Build with us**: how to contribute games, lessons and translations. Contact us
   opens an email to eadionido@up.edu.ph (`CONTACT_EMAIL` in `src/screens/GrownUps.jsx`).
 
+## Hidden for now: Handaventures and TANGHALAN (December 2026)
+
+EA hid Handaventures and TANGHALAN in the library for now, since both are planned as apps of their own: TANGHALAN's
+standalone is in [eaadionido4ai-ui/tanghalan](https://github.com/eaadionido4ai-ui/tanghalan) and Handaventures' in
+[eaadionido4ai-ui/handaventuresfm](https://github.com/eaadionido4ai-ui/handaventuresfm). **Nothing of theirs was
+deleted.** One switch in `src/data.js` decides whether each shows:
+
+```js
+export const SHOW = { handaventures: false, tanghalan: false };
+```
+
+- **While hidden, players do not see:** the Handaventures and TANGHALAN cards on Home; on Games, the Handaventures
+  card at the end of each pillar and More to explore; the five stories in the Games count; the story tips among the
+  daily tips; the five story badges on the Champion ID (badges already earned stay saved); and, in Bayani's island
+  tour, the HANDAventures and TANGHALAN stops and the storybook and museum on the island (the library tells the
+  tour with `museum=0`, and with no story ids in `live=`). Bayani's lines about the tour say "the games and your
+  Champion ID" in place of "the games, the stories and the museum".
+- **The code still lives here and still builds:** the stories (`stories/`, `scripts/build-stories.mjs`,
+  `src/screens/Stories.jsx`, `src/stories.js`, `public/stories/`, still tested by `npm run test:stories`) and the
+  museum (`src/screens/Tanghalan.jsx`, `src/museum/`, `public/tanghalan/`, `design/tanghalan/`). The built story pages
+  are still in the site, just not linked from the app. Their sections below describe them as they were.
+- **The presenter's tour for pitches** (`npm run tour:pitch`) still shows both, as it did.
+- **To bring one back:** set its switch to `true`, then retake the two tour pictures that show the island and Home:
+  `tour/island.webp` (the island from above, on a clear background, 1100 by 753) and `tour/screens/tab-home.webp`
+  (Home on a tablet, 1024 by 640). The versions with the storybook and the museum, and with both cards on Home, are
+  in the history before this change.
+
 ## Handaventures, the story series
+
+Hidden in the library for now, with its code kept (see "Hidden for now" above); its standalone app is in
+[eaadionido4ai-ui/handaventuresfm](https://github.com/eaadionido4ai-ui/handaventuresfm).
 
 Handaventures ("Be ready for anything.") is a series of five choose-your-path stories about
 what to do before, during and after a hazard. A child talks with family, makes choices and
@@ -245,7 +275,8 @@ outside the app.
 
 Bayani shows new players around BAYANIHanda Island, a small 3D island with one landmark for each part of
 the library: the four pillar signs, the HANDAventures story board, the creek and the game tablet, the
-TANGHALAN museum and the Champion ID medal.
+TANGHALAN museum and the Champion ID medal. While Handaventures and TANGHALAN are hidden (see "Hidden for
+now" above), the island leaves out the story board and the museum, and the tour has four stops.
 
 - **First visit:** once Home is in view, Bayani offers the tour in a welcome sheet: "Yes, show me!" or
   "Maybe later".
@@ -565,6 +596,9 @@ a line when a degree is finished, change only that file.
 
 ## TANGHALAN, the museum
 
+Hidden in the library for now, with its code kept (see "Hidden for now" above); its standalone app is in
+[eaadionido4ai-ui/tanghalan](https://github.com/eaadionido4ai-ui/tanghalan).
+
 TANGHALAN (Three-dimensional Animated Gallery Highlighting Youth-Generated Artworks,
 Learnings and Narratives) is a walkable 3D museum inside the library. It opens from a card under the adventures on
 Home and from the end of the Games list, so the games stay first; the card sits beside the Handaventures card where
@@ -615,6 +649,10 @@ works, collected through teachers with parents' consent:
 
 ## Not done yet
 
+- **Handaventures and TANGHALAN are hidden, not removed** (December 2026). Their code still lives in this
+  repository, ready to come back with the `SHOW` switch in `src/data.js`, or to move into their own apps (see
+  "Hidden for now" above). When they move out for good, take out their code here in one change, with the story
+  badges, the tour's stops and the tests that go with them.
 - **Saving, sharing and printing inside the Android app.** Save downloads a PNG of the ID,
   Share opens the system share sheet where the browser supports it, and Print uses the
   browser's print dialog. The Android WebView supports none of these on its own; it needs

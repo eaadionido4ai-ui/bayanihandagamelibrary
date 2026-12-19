@@ -301,13 +301,19 @@
 // ---------------------------------------------------------------- which tour, and Bayani's tour for kids
 // The page runs as the kids' tour when the build sets window.TOUR_MODE = 'kids' (the library's copy) or the
 // address says ?mode=kids, and as the presenter's tour otherwise. In the library it gets ?embed=1, the
-// player's name, the games kids can play now (live=), and whether the voice is on.
+// player's name, the games kids can play now (live=), whether the museum shows (museum=0 while TANGHALAN is
+// hidden), and whether the voice is on. In the kids' tour, a hidden Handaventures (no story in live=) or a
+// hidden museum skips its stop and leaves its storybook or museum off the island; the presenter's tour shows both.
 var TOUR = (function () {
   'use strict';
   var q = new URLSearchParams(location.search);
   var mode = q.get('mode') || window.TOUR_MODE || 'pitch';
   var kids = mode === 'kids';
   var embed = q.get('embed') === '1' && window.parent !== window;
+  var live = q.get('live') ? q.get('live').split(',') : null; // the games kids can play now; none listed means all
+  var on = function (id) { return !live || live.indexOf(id) >= 0; };
+  var hideStories = kids && !['hv-kulog', 'hv-agos', 'hv-shake', 'hv-smoke', 'hv-lockdown'].some(on);
+  var hideMuseum = kids && q.get('museum') === '0';
   if (kids) document.body.classList.add('kids');
   var calm = false;
   try { calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { /* older browser */ }
@@ -316,24 +322,21 @@ var TOUR = (function () {
     if (!kids) return;
     var $ = function (s) { return document.querySelector(s); };
     var name = (q.get('name') || '').replace(/\s+/g, ' ').trim().slice(0, 24);
-    var live = q.get('live') ? q.get('live').split(',') : null; // the games kids can play now; none listed means all
-    var on = function (id) { return !live || live.indexOf(id) >= 0; };
     var list = function (a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; };
     // Learn by doing names up to three games that are open now, in this order
     var acts = [['gobag', 'pack a go bag'], ['fire', 'put out a small fire'], ['path', 'find a safe path'], ['sapa', 'clear a blocked creek'],
       ['hazard', 'spot hazards at home'], ['cleanup', 'clean up after a flood']].filter(function (a) { return on(a[0]); });
-    var stories = ['hv-kulog', 'hv-agos', 'hv-shake', 'hv-smoke', 'hv-lockdown'].some(on);
     // at: the island stop the camera flies to (the presenter's stops 1 to 6)
     var STOPS = [
       { at: 0, icon: '🏠', tag: 'WELCOME', c: '#d9650a', tint: '#fff1e3', ink: '#a84d04', edge: '#ffd9ad', title: 'Welcome to the island!',
         say: (name ? 'Hi, ' + name + '! ' : 'Hi! ') + 'I’m Bayani. See the neighbors lifting a house together? That’s bayanihan. Here, we all get ready together!' },
       { at: 1, icon: '🪧', tag: 'FOUR SIGNS', c: '#2a6b8f', tint: '#e3f1f8', ink: '#1f5675', edge: '#bfe0ef', title: 'Four signs, four kinds of games',
         say: 'Each sign is a kind of game: Stop Hazards Early, Get Ready, Act Fast and Bounce Back. Pick a sign and play!', go: 'games' },
-      stories && { at: 2, icon: '📖', tag: 'STORIES', c: '#128253', tint: '#e5f6ee', ink: '#0c5c3a', edge: '#bfe9d4', title: 'HANDAventures', handa: true,
+      !hideStories && { at: 2, icon: '📖', tag: 'STORIES', c: '#128253', tint: '#e5f6ee', ink: '#0c5c3a', edge: '#bfe9d4', title: 'HANDAventures', handa: true,
         say: 'Read stories where you choose what to do before, during and after a disaster. Can you find the hero ending?', go: 'stories' },
       acts.length && { at: 3, icon: '🎮', tag: 'LEARN BY DOING', c: '#7a53c6', tint: '#f1ebfb', ink: '#5a3a9e', edge: '#ddcdfa', title: 'Learn by doing',
         say: 'Play games where you ' + list(acts.slice(0, 3).map(function (a) { return a[1]; })) + '. I’ll give you hints along the way!', go: 'game:' + acts[0][0] },
-      { at: 4, icon: '🏛️', tag: 'MUSEUM', c: '#9a6400', tint: '#fff5df', ink: '#7a5400', edge: '#ffe2a8', title: 'TANGHALAN',
+      !hideMuseum && { at: 4, icon: '🏛️', tag: 'MUSEUM', c: '#9a6400', tint: '#fff5df', ink: '#7a5400', edge: '#ffe2a8', title: 'TANGHALAN',
         say: 'Visit our museum! See drawings and stories made by kids like you.', go: 'museum' },
       { at: 5, icon: '🏆', tag: 'BADGES', c: '#d9650a', tint: '#fff1e3', ink: '#a84d04', edge: '#ffd9ad', title: 'Your Champion ID',
         say: 'Win badges for your Champion ID. How many can you collect?', go: 'id' },
@@ -478,7 +481,7 @@ var TOUR = (function () {
     // the first stop comes once the island is in view
     setTimeout(function () { show(0); }, cam ? (calm ? 300 : 1100) : 0);
   }
-  return { kids: kids, embed: embed, calm: calm, start: start };
+  return { kids: kids, embed: embed, calm: calm, start: start, hideStories: hideStories, hideMuseum: hideMuseum };
 })();
 </script>
 <script>
@@ -789,6 +792,7 @@ var TOUR = (function () {
   });
   var banner = new T.Mesh(new T.PlaneGeometry(2.2, 0.43), new T.MeshBasicMaterial({ color: 0xffffff, transparent: true }));
   banner.position.set(0, 2.62, -0.2); banner.rotation.x = -0.1; book.add(banner);
+  if (TOUR.hideStories) book.visible = false; // Handaventures is hidden in the library for now
 
   // TANGHALAN: a small museum with kids' drawings inside
   var museum = new T.Group(); museum.position.set(-3.8, 0, -3.3); museum.rotation.y = -0.57; world.add(museum);
@@ -813,6 +817,7 @@ var TOUR = (function () {
   add(easelArt, new T.BoxGeometry(0.78, 0.6, 0.05), M(0x2a6b8f), 0, 1.05, 0.02);
   var tanimArt = new T.Mesh(new T.PlaneGeometry(0.68, 0.51), new T.MeshLambertMaterial({ map: TEX.tanim }));
   tanimArt.position.set(0, 1.05, 0.05); easelArt.add(tanimArt);
+  if (TOUR.hideMuseum) museum.visible = false; // TANGHALAN is hidden in the library for now
 
   // green lessons: three waste bins by the creek
   var bins = [['🍃', 0x2e9e5b, 2.75, 3.65], ['♻️', 0x2f7fc1, 3.3, 3.95], ['⚠️', 0xd64532, 3.85, 4.25]].map(function (b) {
