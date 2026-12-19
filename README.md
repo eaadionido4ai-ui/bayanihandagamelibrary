@@ -169,10 +169,11 @@ export const SHOW = { handaventures: false, tanghalan: false };
 
 - **While hidden, players do not see:** the Handaventures and TANGHALAN cards on Home; on Games, the Handaventures
   card at the end of each pillar and More to explore; the five stories in the Games count; the story tips among the
-  daily tips; the five story badges on the Champion ID (badges already earned stay saved); and, in Bayani's island
-  tour, the HANDAventures and TANGHALAN stops and the storybook and museum on the island (the library tells the
-  tour with `museum=0`, and with no story ids in `live=`). Bayani's lines about the tour say "the games and your
-  Champion ID" in place of "the games, the stories and the museum".
+  daily tips; the five story badges on the Champion ID (badges already earned stay saved, but leave the badge count
+  and the rank until Handaventures is back); and, in Bayani's island tour, the HANDAventures and TANGHALAN stops and
+  the storybook and museum on the island (the library tells the tour with `museum=0`, and with no story ids in
+  `live=`). Bayani's lines about the tour say "the games and your Champion ID" in place of "the games, the stories and
+  the museum".
 - **The code still lives here and still builds:** the stories (`stories/`, `scripts/build-stories.mjs`,
   `src/screens/Stories.jsx`, `src/stories.js`, `public/stories/`, still tested by `npm run test:stories`) and the
   museum (`src/screens/Tanghalan.jsx`, `src/museum/`, `public/tanghalan/`, `design/tanghalan/`). The built story pages
